@@ -512,7 +512,12 @@ class GradingResults:
 
         if ag_config.score_threshold is not None:
             try:
-                if self.total / self.possible >= ag_config.score_threshold:
+                percent = self.total / self.possible
+                # use math.isclose so that floating point error in the scores doesn't fail a
+                # submission that is exactly at the threshold
+                if percent >= ag_config.score_threshold or math.isclose(
+                    percent, ag_config.score_threshold
+                ):
                     output["score"] = ag_config.points_possible or self.possible
                 else:
                     output["score"] = 0
