@@ -189,12 +189,12 @@ The configuration generator supports providing a pass/fail threshold. A threshol
 float between 0 and 1 such that if a student receives at least that percentage of points, they will 
 receive full points as their grade and 0 points otherwise. 
 
-The threshold is specified with the ``threshold`` key:
+The threshold is specified with the ``score_threshold`` key:
 
 .. code-block:: json
 
     {
-        "threshold": 0.25
+        "score_threshold": 0.25
     }
 
 For example, if a student passes a 2- and 1- point test but fails a 4-point test (a 43%) on a 25% 
