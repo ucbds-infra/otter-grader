@@ -28,4 +28,4 @@ def test_get_variable_type():
     Tests for ``otter.utils.get_variable_type``.
     """
     assert get_variable_type(Foo()) == "test.test_utils.Foo"
-    assert get_variable_type(pd.DataFrame()) == "pandas.core.frame.DataFrame"
+    assert get_variable_type(pd.DataFrame()) == "pandas.DataFrame"
