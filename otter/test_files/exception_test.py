@@ -160,12 +160,12 @@ class ExceptionTestFile(TestFile):
         """
         return self.source.split("\n")
 
-    def _generate_error_message(self, excp: Exception, context: int = 0) -> str:
+    def _generate_error_message(self, excp: BaseException, context: int = 0) -> str:
         """
         Generate an error message including the line that errored from ``self.source``.
 
         Args:
-            excp (``Exception``): the exception to generate the message for
+            excp (``BaseException``): the exception to generate the message for
             context (``int``): a number of extra lines of context to include from above
                 and below the line that caused the exception
 
@@ -192,7 +192,10 @@ class ExceptionTestFile(TestFile):
             passed, message = True, "✅ Test case passed"
             try:
                 test_case.call_func(global_environment)
-            except Exception as e:
+            except KeyboardInterrupt:
+                raise
+            # some errors, like SystemExit and the one raised by pytest.raises, aren't Exceptions
+            except BaseException as e:
                 passed, message = False, "❌ Test case failed\n" + self._generate_error_message(e)
 
             self.test_case_results.append(

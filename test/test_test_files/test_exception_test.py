@@ -221,3 +221,54 @@ def test_all_or_nothing(exception_test_contents, tmp_path):
     assert tf.grade == 0
     assert tf.score == 0
     assert tf.possible == 3
+
+
+@pytest.mark.parametrize(
+    "body, error",
+    [
+        ("sys.exit()", "SystemExit"),
+        ("with pytest.raises(ValueError): int('1')", "DID NOT RAISE"),
+    ],
+)
+def test_run_base_exceptions(body, error):
+    """
+    Tests that ``ExceptionTestFile.run`` fails only the test case that errored when the error isn't
+    a subclass of ``Exception``.
+    """
+    contents = dedent(f"""\
+        import pytest
+        import sys
+
+        from otter.test_files import test_case
+
+        OK_FORMAT = False
+
+        name = "q1"
+        points = 1
+
+        @test_case()
+        def q1_1():
+            {body}
+
+        @test_case()
+        def q1_2():
+            assert True
+        """)
+    tf = ExceptionTestFile.from_metadata(contents, "foo.ipynb")
+
+    tf.run({})
+    assert [tcr.passed for tcr in tf.test_case_results] == [False, True]
+    assert body in tf.test_case_results[0].message
+    assert error in tf.test_case_results[0].message
+
+
+def test_run_keyboard_interrupt(exception_test_contents):
+    """Tests that ``ExceptionTestFile.run`` can still be interrupted."""
+
+    class Interrupt:
+        def __mod__(self, _):
+            raise KeyboardInterrupt()
+
+    tf = ExceptionTestFile.from_metadata(exception_test_contents, "foo.ipynb")
+    with pytest.raises(KeyboardInterrupt):
+        tf.run({"x": Interrupt()})
